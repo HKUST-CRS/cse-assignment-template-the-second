@@ -1,0 +1,20 @@
+math-display {
+  display: block;
+  margin-bottom: var(--space-s);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+math-display > math {
+  display: block;
+  width: fit-content;
+  min-width: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.markdown-body math {
+  font-family: var(--font-math);
+  font-style: normal;
+  line-height: normal;
+}

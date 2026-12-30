@@ -1,0 +1,8 @@
+/* Self-hosted fonts, bundled from npm so a packaged page needs no network. */
+@import "@fontsource-variable/inter/opsz.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/stix-two-math";
+
+:root {
+  --font-math: "STIX Two Math", math, serif;
+}

@@ -1,0 +1,35 @@
+---
+type Props = {
+  courseCode?: string
+  assignmentCode?: string
+  assignmentName: string
+}
+
+const { courseCode, assignmentCode, assignmentName } = Astro.props
+const prefix = [courseCode, assignmentCode].filter(Boolean).join(" ")
+const title = prefix ? `${prefix} - ${assignmentName}` : assignmentName
+---
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <meta name="generator" content={Astro.generator}>
+  <title>{title}</title>
+  {/* empty favicon so a relocated page never requests /favicon.ico */}
+  <link rel="icon" href="data:,">
+  <script is:inline>
+    // Resolve the theme before first paint: stored choice, else system.
+    const stored = localStorage.getItem("theme")
+    document.documentElement.dataset.theme =
+      stored === "light" || stored === "dark"
+        ? stored
+        : matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light"
+    // Mark that scripting is on, before paint, so the table of contents can
+    // collapse its tasks up front (CSS keys on `html.js`) with no flash. With
+    // scripting off the class is absent and every task stays visible.
+    document.documentElement.classList.add("js")
+  </script>
+</head>

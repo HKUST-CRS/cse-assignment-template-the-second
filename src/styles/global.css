@@ -1,0 +1,404 @@
+/*
+ * Page chrome. Everything typographic comes from github-markdown-css; this
+ * file only adds the grid, the sidebar, the theme toggle and the fonts.
+ *
+ * Spacing (margin, padding, gap, offsets) always uses the fluid Utopia tokens
+ * from space.css, never a literal length. The 1024px breakpoint below switches
+ * the layout (sticky column vs. drawer); it does not tune spacing.
+ */
+@import "github-markdown-css/github-markdown.css";
+@import "./github-markdown-theme.css";
+
+/* Keep the scrollbar's space reserved even while scrolling is locked behind
+   the open drawer (`body { overflow: hidden }`); otherwise the scrollbar
+   vanishes, the page widens by its width, and the text reflows. A no-op with
+   overlay scrollbars, which take no space. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.markdown-body {
+  --fontStack-sansSerif: "Inter Variable", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --fontStack-monospace: "JetBrains Mono Variable", ui-monospace, SFMono-Regular,
+    "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-optical-sizing: auto;
+}
+
+.markdown-body code,
+.markdown-body kbd,
+.markdown-body samp,
+.markdown-body pre {
+  font-family: var(--fontStack-monospace);
+  font-feature-settings: "calt" 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  scroll-margin-top: var(--space-s);
+}
+
+/* Astro emits width/height attributes; keep the aspect ratio when scaled down. */
+.markdown-body img {
+  display: block;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/*
+ * Inline text colors. Use in Markdown as <span class="red">…</span>. Each maps
+ * to a github-markdown-css semantic variable, so it adapts to light/dark.
+ */
+.markdown-body .red {
+  color: var(--fgColor-danger);
+}
+
+.markdown-body .green {
+  color: var(--fgColor-success);
+}
+
+.markdown-body .blue {
+  color: var(--fgColor-accent);
+}
+
+.markdown-body .purple {
+  color: var(--fgColor-done);
+}
+
+.markdown-body .yellow {
+  color: var(--fgColor-attention);
+}
+
+.markdown-body .gray {
+  color: var(--fgColor-muted);
+}
+
+/* The course line above the page title. A paragraph, not a heading, so the
+   document outline starts at the <h1>. */
+.markdown-body .course-line {
+  margin-block: var(--space-m) var(--space-2xs);
+  font-size: 1.25em;
+  font-weight: var(--base-text-weight-semibold, 600);
+  line-height: 1.25;
+}
+
+/* Centred column, at most 1120px wide. */
+.page {
+  margin: 0 auto;
+  padding: var(--page-padding);
+  max-width: 70rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--column-gap);
+}
+
+.page > main {
+  min-width: 0;
+}
+
+/* Sidebar: a sticky column on wide screens, an off-canvas drawer below.
+   `overflow-wrap: anywhere` lets a long unbroken run (a file name, an email,
+   a URL, a long heading word) break inside the narrow column; otherwise it
+   overruns the column and is cut off by the scroll container. */
+.page > aside {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+  /* A vertical scroller: see the scrollbar note below. */
+  padding-inline-end: var(--scrollbar-clearance);
+  scrollbar-gutter: stable;
+}
+
+/* Room for scrollbars in every scroll container. Overlay scrollbars (macOS,
+   iOS, Android) are drawn on top of the content and take no space, so text
+   that reaches the edge ends up underneath them; classic scrollbars do take
+   space, but come and go as the content grows, reflowing the text. Each box
+   that scrolls keeps a strip of padding on its scrollbar's side, and vertical
+   scrollers (the sidebar, above) also reserve a stable gutter. Code blocks
+   and the mobile drawer already pad by more than `--scrollbar-clearance`, so
+   they are not listed. Add any new horizontal scroll container here. */
+.markdown-body table,
+math-display {
+  padding-block-end: var(--scrollbar-clearance);
+}
+
+@media (min-width: 1024px) {
+  .page {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .page > main {
+    grid-column: span 3 / span 3;
+  }
+
+  /* Sticky beside the content, and scrollable on its own so a tall table of
+     contents is never cut off: the column never grows past the viewport. */
+  .page > aside {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The drawer controls only exist below the breakpoint. */
+  .sidebar-open,
+  .sidebar-backdrop,
+  .sidebar-header {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  /* Top padding keeps the heading clear of the fixed buttons: their offset
+     from the top edge, their height, and the same offset again below. */
+  .page {
+    padding-block-start: calc(var(--icon-button-size) + 2 * var(--space-s));
+  }
+
+  .sidebar-open {
+    display: inline-flex;
+  }
+
+  /* The drawer sits off the right edge and slides in when opened. While
+     closed it is also hidden, so its links are not reachable by keyboard. */
+  .page > aside {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 20;
+    box-sizing: border-box;
+    width: min(20rem, 85vw);
+    padding: var(--space-s) var(--space-s-m) var(--space-m);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--bgColor-default);
+    border-left: 1px solid var(--borderColor-default);
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+
+  body[data-sidebar-open] .page > aside {
+    transform: none;
+    visibility: visible;
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    background-color: rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  body[data-sidebar-open] .sidebar-backdrop {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Drawer state lives in data attributes on <body>, never classes: a
+     state class could collide with an element class (`.sidebar-open` is the
+     menu button) and apply that element's rules to the whole body.
+     The slide runs only while the script marks a button-driven change
+     (`data-sidebar-animating`), so crossing the breakpoint, which also
+     changes these values, snaps instead of animating. While closing,
+     `visibility` is delayed so the drawer stays visible until it has slid
+     out. */
+  body[data-sidebar-animating] .page > aside {
+    transition:
+      transform 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  body[data-sidebar-animating] .sidebar-backdrop {
+    transition:
+      opacity 0.25s ease,
+      visibility 0s linear 0.25s;
+  }
+
+  body[data-sidebar-open][data-sidebar-animating] .page > aside {
+    transition: transform 0.25s ease;
+  }
+
+  body[data-sidebar-open][data-sidebar-animating] .sidebar-backdrop {
+    transition: opacity 0.25s ease;
+  }
+
+  /* Keep the page from scrolling behind the open drawer. */
+  body[data-sidebar-open] {
+    overflow: hidden;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    padding-bottom: var(--space-xs);
+    margin-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--borderColor-muted);
+  }
+
+  .sidebar-title {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+/* Sidebar sections (all widths; visibility is media-specific above) */
+.maintainers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.maintainers .name {
+  font-weight: 600;
+}
+
+.sidebar-note {
+  color: var(--fgColor-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Table of contents. Top-level sections (h2) are always listed; a section's
+   tasks (h3) are revealed only while that section is being read, indented to
+   show the nesting. The scroll spy drives the reveal — there is no manual
+   toggle. The sidebar lives inside .markdown-body, so github-markdown-css also
+   targets these lists; the resets below keep every entry tight and even. */
+.toc ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+.toc li {
+  margin: 0;
+}
+
+/* Override github-markdown-css's `.markdown-body li + li { margin-top: .25em }`
+   so the spacing comes only from the links' padding and stays uniform. */
+.toc li + li {
+  margin-top: 0;
+}
+
+.toc a {
+  display: block;
+  padding: var(--space-4xs) 0;
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--fgColor-accent);
+  text-decoration: underline;
+}
+
+/* The current heading, marked by the scroll spy. Colour only — changing the
+   weight would widen the text and make an active entry wrap to a second line,
+   so entries would jump in height as you scroll. */
+.toc a[aria-current] {
+  color: var(--fgColor-accent);
+}
+
+/* Tasks indented under their section. The `.toc` qualifier keeps this ahead of
+   the `.toc ul` reset above and github-markdown-css's `padding-left: 2em`. They
+   stay visible without JavaScript; once the scroll spy is running (html.js)
+   only the active section's tasks are shown. */
+.toc .toc-children {
+  padding-left: var(--space-s);
+}
+
+html.js .toc-section > .toc-children {
+  display: none;
+}
+
+html.js .toc-section.is-active > .toc-children {
+  display: block;
+}
+
+.links ul {
+  list-style: disc outside;
+  padding-left: var(--space-s);
+}
+
+/* Icon buttons: the theme toggle and the drawer's open/close controls.
+   `display` is deliberately left out here and set per button, so the
+   small-screen-only menu button's `display: none` on wide screens is not
+   overridden by a later shared rule. */
+.theme-toggle-button,
+.sidebar-open,
+.sidebar-close {
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  padding: 0;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 0.375rem;
+  background-color: var(--bgColor-default);
+  color: var(--fgColor-default);
+  cursor: pointer;
+}
+
+.theme-toggle-icon,
+.sidebar-icon {
+  width: 1rem;
+  height: 1rem;
+  pointer-events: none;
+}
+
+/* Fixed in the top-right corner. */
+.theme-toggle-button {
+  display: inline-flex;
+  position: fixed;
+  inset: var(--space-s) var(--space-s) auto auto;
+  z-index: 9;
+}
+
+.sidebar-close {
+  display: inline-flex;
+}
+
+/* The menu button sits to the left of the theme toggle, one small space away.
+   It is shown only on small screens: the breakpoint blocks above set its
+   `display`. */
+.sidebar-open {
+  position: fixed;
+  inset: var(--space-s)
+    calc(var(--space-s) + var(--icon-button-size) + var(--space-2xs)) auto auto;
+  z-index: 9;
+}
+
+.theme-toggle-icon-sun {
+  display: none;
+  color: #facc15;
+}
+
+.theme-toggle-icon-moon {
+  display: block;
+  color: #1e40af;
+}
+
+:root[data-theme="dark"] .theme-toggle-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle-icon-sun {
+  display: block;
+}

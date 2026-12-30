@@ -1,0 +1,37 @@
+{
+  "name": "cse-assignment-template",
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --force",
+    "preview": "astro preview",
+    "check": "astro sync && tsc --noEmit --runExternalCode && biome check .",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "gen:theme": "node scripts/gen-markdown-theme.ts"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource/stix-two-math": "^6.0.0",
+    "archiver": "^8.0.0",
+    "astro": "^7.5.5",
+    "github-markdown-css": "^5.9.0",
+    "satteri": "^0.11.7",
+    "sharp": "^0.35.6",
+    "temml": "^0.14.1"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "^0.2.1",
+    "@biomejs/biome": "^2.6.12",
+    "@types/archiver": "^8.0.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

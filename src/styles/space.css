@@ -1,0 +1,60 @@
+/*
+ * Fluid space scale, following Utopia (https://utopia.fyi/space/calculator).
+ *
+ * Each token interpolates linearly between a size at a 328px viewport (16px
+ * base) and a size at a 1215px viewport (18px base), and is clamped outside
+ * that range. The sizes are multiples of the base: 4xs 0.125, 3xs 0.25,
+ * 2xs 0.5, xs 0.75, s 1, m 1.5, l 2, xl 3, 2xl 4, 3xl 6. To change the range
+ * or the base sizes, recompute every clamp() with the calculator rather than
+ * editing one by hand.
+ *
+ * Use these for every margin, padding, gap and offset instead of a literal
+ * length, so spacing scales with the viewport without breakpoints:
+ *
+ *   - `--space-<size>` grows a little (one size, 16px base -> 18px base).
+ *   - `--space-<size>-<next>` is a one-up pair: it grows from one size to the
+ *     next (`--space-s-m` is S on a phone and M on a desktop). Use a pair where
+ *     the spacing should open up noticeably on wide screens.
+ *   - `--space-<size>-<larger>` is a custom pair spanning more than one step,
+ *     for the few places that need a steeper slope. Add one below only when a
+ *     one-up pair cannot give the sizes wanted at both ends.
+ *
+ * Literal lengths stay only for things that are not spacing: sizes of icons
+ * and controls, border widths, and `em` offsets tied to the text itself.
+ */
+:root {
+  /* An extra-small step below Utopia's defaults, for hairline gaps between
+     dense rows (the table of contents). */
+  --space-4xs: clamp(0.125rem, 0.1192rem + 0.0282vw, 0.1406rem);
+  --space-3xs: clamp(0.25rem, 0.2384rem + 0.0564vw, 0.2813rem);
+  --space-2xs: clamp(0.5rem, 0.4769rem + 0.1127vw, 0.5625rem);
+  --space-xs: clamp(0.75rem, 0.7153rem + 0.1691vw, 0.8438rem);
+  --space-s: clamp(1rem, 0.9538rem + 0.2255vw, 1.125rem);
+  --space-m: clamp(1.5rem, 1.4307rem + 0.3382vw, 1.6875rem);
+  --space-l: clamp(2rem, 1.9076rem + 0.451vw, 2.25rem);
+  --space-xl: clamp(3rem, 2.8613rem + 0.6764vw, 3.375rem);
+  --space-2xl: clamp(4rem, 3.8151rem + 0.9019vw, 4.5rem);
+  --space-3xl: clamp(6rem, 5.7227rem + 1.3529vw, 6.75rem);
+
+  /* One-up pairs. */
+  --space-3xs-2xs: clamp(0.25rem, 0.1344rem + 0.5637vw, 0.5625rem);
+  --space-2xs-xs: clamp(0.5rem, 0.3729rem + 0.6201vw, 0.8438rem);
+  --space-xs-s: clamp(0.75rem, 0.6113rem + 0.6764vw, 1.125rem);
+  --space-s-m: clamp(1rem, 0.7458rem + 1.2401vw, 1.6875rem);
+  --space-m-l: clamp(1.5rem, 1.2227rem + 1.3529vw, 2.25rem);
+  --space-l-xl: clamp(2rem, 1.4915rem + 2.4803vw, 3.375rem);
+  --space-xl-2xl: clamp(3rem, 2.4453rem + 2.7057vw, 4.5rem);
+  --space-2xl-3xl: clamp(4rem, 2.9831rem + 4.9605vw, 6.75rem);
+
+  /* Custom pairs. S -> XL is the page padding: 16px on a phone, about 45px at
+     the 1024px layout breakpoint, 54px from 1215px up. */
+  --space-s-xl: clamp(1rem, 0.1218rem + 4.2841vw, 3.375rem);
+
+  /* Layout tokens built on the scale. */
+  --page-padding: var(--space-s-xl);
+  --column-gap: var(--space-l);
+  /* Square icon buttons (theme toggle, drawer controls): a size, not a space. */
+  --icon-button-size: 2rem;
+  /* Padding kept beside a scrollbar; see global.css. */
+  --scrollbar-clearance: var(--space-xs);
+}

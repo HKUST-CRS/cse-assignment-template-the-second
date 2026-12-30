@@ -1,0 +1,27 @@
+---
+import MoonIcon from "@/assets/icons/moon.svg"
+import SunIcon from "@/assets/icons/sun.svg"
+---
+
+<button
+  type="button"
+  class="theme-toggle-button"
+  aria-label="Toggle theme"
+  data-theme-toggle
+>
+  <MoonIcon class="theme-toggle-icon theme-toggle-icon-moon" />
+  <SunIcon class="theme-toggle-icon theme-toggle-icon-sun" />
+</button>
+
+<script>
+  const toggleTheme = () => {
+    const root = document.documentElement
+    const theme = root.dataset.theme === "dark" ? "light" : "dark"
+    root.dataset.theme = theme
+    localStorage.setItem("theme", theme)
+  }
+
+  document
+    .querySelector("[data-theme-toggle]")
+    ?.addEventListener("click", toggleTheme)
+</script>

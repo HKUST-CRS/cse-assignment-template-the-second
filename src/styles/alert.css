@@ -1,0 +1,4 @@
+/* github-markdown-css styles .markdown-alert; only the title icon needs help. */
+.markdown-alert-title .octicon {
+  margin-right: var(--space-2xs);
+}

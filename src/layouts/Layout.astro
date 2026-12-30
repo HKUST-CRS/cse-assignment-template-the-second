@@ -1,0 +1,50 @@
+---
+import "@/styles/space.css"
+import "@/styles/fonts.css"
+import "@/styles/global.css"
+import "@/styles/code.css"
+import "@/styles/alert.css"
+import "@/styles/math.css"
+
+import Head from "@/components/Head.astro"
+import Sidebar from "@/components/Sidebar.astro"
+import ThemeToggle from "@/components/ThemeToggle.astro"
+import type { MarkdownHeading } from "astro"
+import type { CollectionEntry } from "astro:content"
+
+type Props = {
+  data: CollectionEntry<"docs">["data"]
+  headings: MarkdownHeading[]
+}
+
+const { data, headings } = Astro.props
+const { courseCode, courseName, assignmentCode, assignmentName } = data
+const courseLine = [courseCode, courseName].filter(Boolean).join(" ")
+const heading = [assignmentCode, assignmentName].filter(Boolean).join(" ")
+---
+
+<html lang="en">
+  <Head
+    courseCode={courseCode}
+    assignmentCode={assignmentCode}
+    assignmentName={assignmentName}
+  />
+  <body class="markdown-body">
+    <ThemeToggle />
+    <div class="page">
+      <main>
+        <header>
+          {courseLine && <p class="course-line">{courseLine}</p>}
+          <h1>{heading}</h1>
+        </header>
+        <slot />
+      </main>
+      <Sidebar
+        maintainers={data.maintainers}
+        pageCreatedBy={data.pageCreatedBy}
+        headings={headings}
+        links={data.links}
+      />
+    </div>
+  </body>
+</html>

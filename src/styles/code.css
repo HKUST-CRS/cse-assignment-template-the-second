@@ -1,0 +1,16 @@
+/*
+ * Astro's Shiki dual-theme output carries both palettes as inline CSS custom
+ * properties. Light is the default; the inline theme bootstrap always sets
+ * data-theme, so dark is keyed on it alone. The block background follows
+ * github-markdown-css so code blocks look as they do on GitHub.
+ */
+.markdown-body .astro-code {
+  background-color: var(--bgColor-muted) !important;
+}
+
+:root[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
